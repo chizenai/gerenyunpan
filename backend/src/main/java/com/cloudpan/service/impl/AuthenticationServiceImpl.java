@@ -90,4 +90,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         
         return new AuthResponse(jwtToken, UserDTO.fromEntity(user));
     }
+    
+    @Override
+    public UserDTO getCurrentUser(User user) {
+        return UserDTO.fromEntity(user);
+    }
 }

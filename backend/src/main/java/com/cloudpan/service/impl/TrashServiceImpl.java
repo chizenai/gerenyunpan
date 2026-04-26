@@ -33,7 +33,7 @@ public class TrashServiceImpl implements TrashService {
     
     @Override
     public List<TrashDTO> getTrashList(User user) {
-        List<Trash> trashList = trashRepository.findByUserOrderByDeletedAtDesc(user);
+        List<Trash> trashList = trashRepository.findByUserOrderByDeletedAtDescWithFetch(user);
         return trashList.stream()
                 .map(TrashDTO::fromEntity)
                 .collect(Collectors.toList());

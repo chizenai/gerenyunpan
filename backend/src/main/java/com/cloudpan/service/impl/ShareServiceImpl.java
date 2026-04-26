@@ -62,7 +62,7 @@ public class ShareServiceImpl implements ShareService {
     
     @Override
     public ShareDTO getShareByCode(String shareCode) {
-        Share share = shareRepository.findByShareCodeAndIsActiveTrue(shareCode)
+        Share share = shareRepository.findByShareCodeAndIsActiveTrueWithFetch(shareCode)
                 .orElseThrow(() -> new BusinessException("分享链接无效或已过期"));
         
         if (share.getExpireAt() != null && share.getExpireAt().isBefore(LocalDateTime.now())) {
@@ -74,7 +74,7 @@ public class ShareServiceImpl implements ShareService {
     
     @Override
     public List<ShareDTO> getUserShares(User user) {
-        List<Share> shares = shareRepository.findByUserOrderByCreatedAtDesc(user);
+        List<Share> shares = shareRepository.findByUserOrderByCreatedAtDescWithFetch(user);
         return shares.stream()
                 .map(ShareDTO::fromEntity)
                 .collect(Collectors.toList());
@@ -82,7 +82,7 @@ public class ShareServiceImpl implements ShareService {
     
     @Override
     public List<ShareDTO> getActiveUserShares(User user) {
-        List<Share> shares = shareRepository.findByUserAndIsActiveTrueOrderByCreatedAtDesc(user);
+        List<Share> shares = shareRepository.findByUserAndIsActiveTrueOrderByCreatedAtDescWithFetch(user);
         return shares.stream()
                 .filter(share -> share.getExpireAt() == null || share.getExpireAt().isAfter(LocalDateTime.now()))
                 .map(ShareDTO::fromEntity)

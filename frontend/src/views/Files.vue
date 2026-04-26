@@ -230,38 +230,40 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="contextMenuVisible" title="操作" width="200px">
-      <el-menu>
-        <el-menu-item @click="handleOpenFile">
-          <el-icon><View /></el-icon>
-          打开
-        </el-menu-item>
-        <el-menu-item @click="showRenameDialog">
-          <el-icon><Edit /></el-icon>
-          重命名
-        </el-menu-item>
-        <el-menu-item @click="showMoveDialog">
-          <el-icon><Operation /></el-icon>
-          移动
-        </el-menu-item>
-        <el-menu-item @click="showShareDialog">
-          <el-icon><Share /></el-icon>
-          分享
-        </el-menu-item>
-        <el-menu-item @click="showPermissionDialog">
-          <el-icon><Lock /></el-icon>
-          权限
-        </el-menu-item>
-        <el-menu-item @click="handleDownload">
-          <el-icon><Download /></el-icon>
-          下载
-        </el-menu-item>
-        <el-menu-item @click="handleDelete">
-          <el-icon><Delete /></el-icon>
-          删除
-        </el-menu-item>
-      </el-menu>
-    </el-dialog>
+    <div 
+      v-if="contextMenuVisible" 
+      class="context-menu"
+      :style="{ left: contextMenuX + 'px', top: contextMenuY + 'px' }"
+    >
+      <div class="context-menu-item" @click="handleOpenFile">
+        <el-icon><View /></el-icon>
+        <span>打开</span>
+      </div>
+      <div class="context-menu-item" @click="showRenameDialog">
+        <el-icon><Edit /></el-icon>
+        <span>重命名</span>
+      </div>
+      <div class="context-menu-item" @click="showMoveDialog">
+        <el-icon><Operation /></el-icon>
+        <span>移动</span>
+      </div>
+      <div class="context-menu-item" @click="showShareDialog">
+        <el-icon><Share /></el-icon>
+        <span>分享</span>
+      </div>
+      <div class="context-menu-item" @click="showPermissionDialog">
+        <el-icon><Lock /></el-icon>
+        <span>权限</span>
+      </div>
+      <div class="context-menu-item" @click="handleDownload">
+        <el-icon><Download /></el-icon>
+        <span>下载</span>
+      </div>
+      <div class="context-menu-item" @click="handleDelete">
+        <el-icon><Delete /></el-icon>
+        <span>删除</span>
+      </div>
+    </div>
 
     <el-dialog v-model="moveVisible" title="移动到" width="500px">
       <el-tree
@@ -305,7 +307,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/store/user'
@@ -328,6 +330,8 @@ const shareVisible = ref(false)
 const shareResultVisible = ref(false)
 const permissionVisible = ref(false)
 const contextMenuVisible = ref(false)
+const contextMenuX = ref(0)
+const contextMenuY = ref(0)
 const moveVisible = ref(false)
 const previewVisible = ref(false)
 
@@ -370,6 +374,11 @@ const folderTree = ref([{ id: null, name: '根目录', children: [] }])
 
 onMounted(() => {
   loadFiles()
+  document.addEventListener('click', handleDocumentClick)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleDocumentClick)
 })
 
 const loadFiles = async () => {
@@ -455,7 +464,22 @@ const handleFileClick = (file) => {
 
 const showContextMenu = (event, file) => {
   selectedFile.value = file
+  contextMenuX.value = event.clientX
+  contextMenuY.value = event.clientY
   contextMenuVisible.value = true
+}
+
+const closeContextMenu = () => {
+  contextMenuVisible.value = false
+}
+
+const handleDocumentClick = (event) => {
+  if (contextMenuVisible.value) {
+    const contextMenuEl = document.querySelector('.context-menu')
+    if (contextMenuEl && !contextMenuEl.contains(event.target)) {
+      closeContextMenu()
+    }
+  }
 }
 
 const handleOpenFile = () => {
@@ -616,13 +640,44 @@ const handleDownloadFromPreview = () => {
   downloadFile(previewFile.value.id)
 }
 
-const downloadFile = (fileId) => {
+const downloadFile = async (fileId) => {
   const token = localStorage.getItem('token')
   const url = `/api/preview/${fileId}/download`
-  const link = document.createElement('a')
-  link.href = url
-  link.target = '_blank'
-  link.click()
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    })
+    
+    if (!response.ok) {
+      throw new Error('下载失败')
+    }
+    
+    const blob = await response.blob()
+    const contentDisposition = response.headers.get('Content-Disposition')
+    let filename = 'download'
+    
+    if (contentDisposition) {
+      const matches = contentDisposition.match(/filename="?([^"]+)"?/)
+      if (matches && matches[1]) {
+        filename = decodeURIComponent(matches[1].replace(/\+/g, ' '))
+      }
+    }
+    
+    const blobUrl = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = blobUrl
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(blobUrl)
+  } catch (error) {
+    console.error('下载失败:', error)
+    ElMessage.error('下载失败')
+  }
 }
 
 const handleDelete = async () => {
@@ -742,5 +797,34 @@ const isVideo = (file) => {
   text-align: center;
   padding: 80px 0;
   color: #909399;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 9999;
+  background-color: #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  min-width: 140px;
+  padding: 4px 0;
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  transition: background-color 0.2s;
+}
+
+.context-menu-item:hover {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.context-menu-item .el-icon {
+  margin-right: 8px;
 }
 </style>
