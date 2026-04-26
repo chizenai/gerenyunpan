@@ -17,7 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
+
 
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
@@ -62,13 +62,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         
         User savedUser = userRepository.save(user);
         
-        UserDetails userDetails = new org.springframework.security.core.userdetails.User(
-                savedUser.getUsername(),
-                savedUser.getPassword(),
-                new ArrayList<>()
-        );
-        
-        String jwtToken = jwtService.generateToken(userDetails);
+        String jwtToken = jwtService.generateToken(savedUser);
         
         return new AuthResponse(jwtToken, UserDTO.fromEntity(savedUser));
     }
