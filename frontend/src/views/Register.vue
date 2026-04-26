@@ -2,7 +2,7 @@
   <div class="register-container">
     <div class="register-box">
       <h2 class="register-title">注册账号</h2>
-      <el-form ref="registerForm" :model="registerForm" :rules="rules" label-width="0px">
+      <el-form ref="registerFormRef" :model="registerForm" :rules="rules" label-width="0px">
         <el-form-item prop="username">
           <el-input
             v-model="registerForm.username"
