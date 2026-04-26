@@ -22,10 +22,7 @@ spring:
       max-file-size: 100MB
       max-request-size: 100MB
   
-  quartz:
-    job-store-type: jdbc
-    jdbc:
-      initialize-schema: never
+
 
 file:
   upload:
