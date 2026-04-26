@@ -310,8 +310,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/store/user'
 import { useFileStore } from '@/store/files'
-import { createShare, setFilePermission, addUserPermission, getFilePermissions } from '@/api/shares'
-import { createShare as createShareApi } from '@/api/shares'
+import { createShare } from '@/api/shares'
+import { setFilePermission, addUserPermission, getFilePermissions } from '@/api/permissions'
 
 const router = useRouter()
 const route = useRoute()
@@ -540,7 +540,7 @@ const showShareDialog = () => {
 
 const handleShare = async () => {
   try {
-    const response = await createShareApi(shareForm.fileId, shareForm.expireType, shareForm.password)
+    const response = await createShare(shareForm.fileId, shareForm.expireType, shareForm.password)
     shareForm.shareCode = response.data.shareCode
     shareVisible.value = false
     shareResultVisible.value = true
