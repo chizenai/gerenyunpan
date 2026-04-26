@@ -2,7 +2,7 @@
   <div class="login-container">
     <div class="login-box">
       <h2 class="login-title">个人云盘</h2>
-      <el-form ref="loginForm" :model="loginForm" :rules="rules" label-width="0px">
+      <el-form ref="loginFormRef" :model="loginForm" :rules="rules" label-width="0px">
         <el-form-item prop="username">
           <el-input
             v-model="loginForm.username"
