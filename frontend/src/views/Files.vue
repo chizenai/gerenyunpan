@@ -354,9 +354,13 @@ const uploadUrl = computed(() => '/api/files/upload')
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${userStore.token}`
 }))
-const uploadData = computed(() => ({
-  parentId: fileStore.currentFolder
-}))
+const uploadData = computed(() => {
+  const data = {}
+  if (fileStore.currentFolder !== null && fileStore.currentFolder !== undefined) {
+    data.parentId = fileStore.currentFolder
+  }
+  return data
+})
 
 const previewUrl = computed(() => {
   if (previewFile.value) {

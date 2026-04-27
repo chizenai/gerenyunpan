@@ -1,10 +1,14 @@
 import request from '@/utils/request'
 
 export function getFiles(parentId) {
+  const params = {}
+  if (parentId !== null && parentId !== undefined) {
+    params.parentId = parentId
+  }
   return request({
     url: '/files/list',
     method: 'get',
-    params: { parentId }
+    params
   })
 }
 
@@ -16,10 +20,14 @@ export function getFileById(fileId) {
 }
 
 export function createFolder(name, parentId) {
+  const params = { name }
+  if (parentId !== null && parentId !== undefined) {
+    params.parentId = parentId
+  }
   return request({
     url: '/files/folder',
     method: 'post',
-    params: { name, parentId }
+    params
   })
 }
 
