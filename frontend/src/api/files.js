@@ -6,7 +6,7 @@ export function getFiles(parentId) {
     params.parentId = parentId
   }
   return request({
-    url: '/files/list',
+    url: 'files/list',
     method: 'get',
     params
   })
@@ -14,7 +14,7 @@ export function getFiles(parentId) {
 
 export function getFileById(fileId) {
   return request({
-    url: `/files/${fileId}`,
+    url: `files/${fileId}`,
     method: 'get'
   })
 }
@@ -25,7 +25,7 @@ export function createFolder(name, parentId) {
     params.parentId = parentId
   }
   return request({
-    url: '/files/folder',
+    url: 'files/folder',
     method: 'post',
     params
   })
@@ -39,7 +39,7 @@ export function uploadFile(file, parentId) {
   }
   
   return request({
-    url: '/files/upload',
+    url: 'files/upload',
     method: 'post',
     data: formData,
     headers: {
@@ -50,7 +50,7 @@ export function uploadFile(file, parentId) {
 
 export function renameFile(fileId, newName) {
   return request({
-    url: `/files/${fileId}/rename`,
+    url: `files/${fileId}/rename`,
     method: 'put',
     params: { newName }
   })
@@ -58,7 +58,7 @@ export function renameFile(fileId, newName) {
 
 export function moveFile(fileId, targetParentId) {
   return request({
-    url: `/files/${fileId}/move`,
+    url: `files/${fileId}/move`,
     method: 'put',
     params: { targetParentId }
   })
@@ -66,14 +66,14 @@ export function moveFile(fileId, targetParentId) {
 
 export function deleteFile(fileId) {
   return request({
-    url: `/files/${fileId}`,
+    url: `files/${fileId}`,
     method: 'delete'
   })
 }
 
 export function searchFiles(keyword) {
   return request({
-    url: '/files/search',
+    url: 'files/search',
     method: 'get',
     params: { keyword }
   })
