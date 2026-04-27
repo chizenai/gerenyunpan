@@ -10,12 +10,24 @@ const request = axios.create({
   }
 })
 
+const filterNullParams = (params) => {
+  if (!params) return params
+  const filtered = {}
+  for (const key in params) {
+    if (params[key] !== null && params[key] !== undefined) {
+      filtered[key] = params[key]
+    }
+  }
+  return filtered
+}
+
 request.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+    config.params = filterNullParams(config.params)
     return config
   },
   (error) => {
